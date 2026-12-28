@@ -4,7 +4,7 @@ permissions: { contents: read }
 jobs:
   sme3:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5], v: [avant, apres] } }
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], v: [apres] } }
     timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
@@ -17,4 +17,4 @@ jobs:
           gh release download essai -R ${{ github.repository }} -p w.bin -p t2.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
           openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in t2.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: if [ ${{ matrix.v }} = avant ]; then cp entente-avant.mjs sahbi/entente.mjs; fi; SAHBI_CPU=1 node atelier/nas.mjs --sme3=sme3.json --part=${{ matrix.p }}/6
+      - run: if [ ${{ matrix.v }} = avant ]; then cp entente-avant.mjs sahbi/entente.mjs; fi; SAHBI_CPU=1 node atelier/nas.mjs --sme3=sme3.json --part=${{ matrix.p }}/12
