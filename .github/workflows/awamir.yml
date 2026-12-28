@@ -1,20 +1,20 @@
-name: voix
-on: { push: { branches: [voix] } }
+name: awamir
+on: { push: { branches: [awamir] } }
 permissions: { contents: read }
 jobs:
-  voix:
+  awamir:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5] } }
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7] } }
     timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
       - name: preparer
         env: { P: "${{ secrets.ESSAI }}", GH_TOKEN: "${{ github.token }}" }
         run: |
-          G=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf; mkdir -p modele moteur
-          curl -fsSL -o modele/$G https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/$G & 
+          mkdir -p modele moteur
           H=https://huggingface.co/mradermacher/moulsot.v0.3-GGUF/resolve/main; curl -fsSL -o modele/moulsot-v0.3-Q4_K_M.gguf $H/moulsot.v0.3.Q4_K_M.gguf & curl -fsSL -o modele/mmproj-moulsot-v0.3-Q8_0.gguf $H/moulsot.v0.3.mmproj-Q8_0.gguf &
           curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
-          gh release download essai -R ${{ github.repository }} -p v.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in v.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p v.bin -p t.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in v.bin -pass env:P | tar xz
+          openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in t.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: for l in a b c; do SAHBI_DEBUG=1 SAHBI_CPU=1 node atelier/nas.mjs --voix --lot=$l --part=${{ matrix.p }}/6; done
+      - run: node atelier/wden-awamir.mjs --part=${{ matrix.p }}/8 phrases.json ctx.json
