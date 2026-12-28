@@ -18,5 +18,5 @@ jobs:
           curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           gh release download essai -R ${{ github.repository }} -p o.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in o.bin -pass env:P | tar xz
           wait; ls -l modele
-      - run: node atelier/wden.mjs --part=${{ matrix.p }}/8 --nb=24
-      - run: node atelier/wden.mjs --part=${{ matrix.p }}/8 --nb=24 --modele=q8.gguf --cas=calme,gens5
+      - run: node atelier/wden.mjs --part=${{ matrix.p }}/8 --nb=40
+      - run: node atelier/wden.mjs --part=${{ matrix.p }}/8 --nb=6 --voix=wiki
