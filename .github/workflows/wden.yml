@@ -1,0 +1,22 @@
+name: wden
+on: { push: { branches: [wden] } }
+permissions: { contents: read }
+jobs:
+  wden:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: preparer
+        env: { P: "${{ secrets.ESSAI }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p modele moteur; H=https://huggingface.co/mradermacher/moulsot.v0.3-GGUF/resolve/main
+          curl -fsSL -o modele/moulsot-v0.3-Q4_K_M.gguf $H/moulsot.v0.3.Q4_K_M.gguf &
+          curl -fsSL -o modele/q8.gguf $H/moulsot.v0.3.Q8_0.gguf &
+          curl -fsSL -o modele/mmproj-moulsot-v0.3-Q8_0.gguf $H/moulsot.v0.3.mmproj-Q8_0.gguf &
+          curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
+          gh release download essai -R ${{ github.repository }} -p o.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in o.bin -pass env:P | tar xz
+          wait; ls -l modele
+      - run: node atelier/wden.mjs --part=${{ matrix.p }}/8 --nb=24
+      - run: node atelier/wden.mjs --part=${{ matrix.p }}/8 --nb=24 --modele=q8.gguf --cas=calme,gens5
