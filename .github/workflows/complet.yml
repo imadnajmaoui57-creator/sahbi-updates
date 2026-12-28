@@ -1,0 +1,31 @@
+name: essai-complet
+on: { push: { branches: [complet] } }
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { idn: [sans, avec] } }
+    timeout-minutes: 45
+    steps:
+      - name: preparer
+        env: { P: "${{ secrets.ESSAI }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sysctl -n hw.memsize machdep.cpu.brand_string
+          gh release download essai -R ${{ github.repository }} -p e.bin && openssl enc -d -aes-256-cbc -pbkdf2 -in e.bin -out e.tgz -pass env:P && tar xzf e.tgz && rm e.*
+          cd version-mac; mkdir -p modele; G=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
+          curl -fsSL -o modele/$G https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/$G &
+          SAHBI_SRC="$PWD/../sahbi" bash preparer.sh > /tmp/p.txt 2>&1 || { tail -15 /tmp/p.txt; exit 1; }; wait; ls -lh modele; ./moteur/llama-server --list-devices
+      - name: autorisations
+        if: matrix.idn == 'avec'
+        run: |
+          s=/Library/Application\ Support/com.apple.TCC/TCC.db; u="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+          for k in Accessibility ScreenCapture PostEvent; do sudo sqlite3 "$s" "INSERT OR REPLACE INTO access(service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCService$k','ma.sahbi.ai',0,2,4,1,NULL,'UNUSED',0)"; done
+          for a in systemevents finder TextEdit Preview Spotify Music; do sqlite3 "$u" "INSERT OR REPLACE INTO access(service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCServiceAppleEvents','ma.sahbi.ai',0,2,4,1,0,'com.apple.$a',0)" || true; done
+      - run: cd version-mac && SAHBI_MODELE=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf ./moteur/node essai-mac.mjs
+      - name: ranger
+        if: always()
+        env: { P: "${{ secrets.ESSAI }}" }
+        run: cd version-mac && tar czf - photos "Sahbi AI.app" | openssl enc -aes-256-cbc -pbkdf2 -pass env:P -out ../r.bin
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "r-${{ matrix.idn }}", path: r.bin, retention-days: 3 }
