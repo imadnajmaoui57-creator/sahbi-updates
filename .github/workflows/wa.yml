@@ -1,0 +1,16 @@
+name: wa
+on: { push: { branches: [wa] } }
+permissions: { contents: read }
+jobs:
+  wa:
+    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-15, macos-26] } }
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: preparer
+        env: { P: "${{ secrets.ESSAI }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download essai -R ${{ github.repository }} -p s.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in s.bin -pass env:P | tar xz
+          npm ci --omit=dev --no-audit --no-fund --silent
+      - run: SAHBI_DEBUG=1 node atelier/essai-wa.mjs ${{ runner.os == 'macOS' && 'mac' || '.' }}
