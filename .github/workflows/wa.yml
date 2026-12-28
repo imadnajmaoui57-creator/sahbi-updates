@@ -19,8 +19,8 @@ jobs:
           s=/Library/Application\ Support/com.apple.TCC/TCC.db; u="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
           sudo sqlite3 "$s" "SELECT service,client,auth_value FROM access WHERE service IN ('kTCCServiceAccessibility','kTCCServicePostEvent','kTCCServiceScreenCapture')"
           for c in /bin/bash /usr/bin/osascript "$(command -v node)" $(ps -axo comm | grep -i 'hosted-compute-agent\|Runner.Listener\|provjobd\|Runner.Worker' | sort -u); do for k in Accessibility PostEvent ScreenCapture; do sudo sqlite3 "$s" "INSERT OR REPLACE INTO access(service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCService$k','$c',1,2,4,1,NULL,'UNUSED',0)"; done; for a in systemevents finder; do sqlite3 "$u" "INSERT OR REPLACE INTO access(service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCServiceAppleEvents','$c',1,2,4,1,0,'com.apple.$a',0)" || true; done; done
-          chmod +x mac/appli
-      - run: export PHOTOS=$PWD/photos; mkdir -p photos; [ -f mac/appli ] && export SAHBI_APPLI=$PWD/mac/appli; SAHBI_DEBUG=1 node atelier/essai-wa.mjs ${{ runner.os == 'macOS' && 'mac' || '.' }}
+          chmod +x "mac/Sahbi AI.app/Contents/MacOS/Sahbi AI"; codesign --force -s - "mac/Sahbi AI.app/Contents/MacOS/Sahbi AI"
+      - run: export PHOTOS=$PWD/photos; mkdir -p photos; SAHBI_DEBUG=1 node atelier/essai-wa.mjs ${{ runner.os == 'macOS' && 'mac' || '.' }}
       - if: always()
         env: { P: "${{ secrets.ESSAI }}" }
         run: tar czf - photos | openssl enc -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -pass env:P -out r.bin
