@@ -12,6 +12,7 @@ jobs:
         run: |
           sysctl -n hw.memsize machdep.cpu.brand_string
           gh release download essai -R ${{ github.repository }} -p e.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in e.bin -out e.tgz -pass env:P && tar xzf e.tgz && rm e.*
+          gh release download essai -R ${{ github.repository }} -p e2.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in e2.bin -pass env:P | tar xz
           cd version-mac; mkdir -p modele; G=gemma-4-${{ matrix.m }}-it-qat-UD-Q4_K_XL.gguf
           curl -fsSL -o modele/$G https://huggingface.co/unsloth/gemma-4-${{ matrix.m }}-it-qat-GGUF/resolve/main/$G &
           SAHBI_SRC="$PWD/../sahbi" bash preparer.sh > /tmp/p.txt 2>&1 || { tail -15 /tmp/p.txt; exit 1; }; wait; ls -lh modele; ./moteur/llama-server --list-devices
