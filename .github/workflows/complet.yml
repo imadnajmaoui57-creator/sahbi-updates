@@ -3,8 +3,8 @@ on: { push: { branches: [complet] } }
 permissions: { contents: read }
 jobs:
   essai:
-    runs-on: macos-26
-    strategy: { fail-fast: false, matrix: { idn: [sans, avec] } }
+    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { idn: [avec, sans], os: [macos-26, macos-15] } }
     timeout-minutes: 45
     steps:
       - name: preparer
@@ -28,4 +28,4 @@ jobs:
         run: cd version-mac && tar czf - photos "Sahbi AI.app" | openssl enc -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -pass env:P -out ../r.bin
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "r-${{ matrix.idn }}", path: r.bin, retention-days: 3 }
+        with: { name: "r-${{ matrix.idn }}-${{ matrix.os }}", path: r.bin, retention-days: 3 }
