@@ -1,6 +1,6 @@
 #!/bin/bash
 # Met la dernière version de Sahbi sur un Mac où il est déjà installé. La clé doit être branchée. En cas d'échec, l'ancienne version revient seule.
-set -u; U="${SAHBI_URL:-https://raw.githubusercontent.com/imadnajmaoui57-creator/sahbi-updates/main}"; F=mac-01d5591e02.tgz; H=01d5591e02f42d80cf3f4cc2cd8fec4d17c042477f0d24081c4b0cff7942ef73
+set -u; U="${SAHBI_URL:-https://raw.githubusercontent.com/imadnajmaoui57-creator/sahbi-updates/main}"; F=mac-ec99afffd8.tgz; H=ec99afffd8b7e10d1367a2e42fd5d484be5b599326825da5341143ab646dc6d6
 dire(){ echo; echo "$1"; }; non(){ dire "$1"; exit 1; }
 D="${SAHBI_VERS:-}"; [ -n "$D" ] || for d in "$HOME/Applications/Sahbi AI" "$HOME/Documents/Sahbi AI"; do [ -d "$d/sahbi" ] && D="$d" && break; done
 [ -n "$D" ] && [ -d "$D/modele" ] || non "Ma l9itch Sahbi f had l Mac. Installih mn la clé b3da."
