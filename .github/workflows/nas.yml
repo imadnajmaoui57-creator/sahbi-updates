@@ -1,0 +1,19 @@
+name: nas
+on: { push: { branches: [nas] } }
+permissions: { contents: read }
+jobs:
+  nas:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: preparer
+        env: { P: "${{ secrets.ESSAI }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          G=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf; mkdir -p modele moteur
+          curl -fsSL -o modele/$G https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/$G & 
+          curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && unzip -q -j m.zip -d moteur
+          gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
+          npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
+      - run: SAHBI_CPU=1 node atelier/nas.mjs --part=${{ matrix.p }}/8
