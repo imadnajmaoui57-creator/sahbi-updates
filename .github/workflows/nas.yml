@@ -4,7 +4,7 @@ permissions: { contents: read }
 jobs:
   nas:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
     timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
@@ -16,4 +16,4 @@ jobs:
           curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: SAHBI_CPU=1 node atelier/nas.mjs --part=${{ matrix.p }}/8 ; SAHBI_CPU=1 node atelier/nas.mjs --lot=b --part=${{ matrix.p }}/8
+      - run: for l in a b c; do SAHBI_CPU=1 node atelier/nas.mjs --lot=$l --part=${{ matrix.p }}/10; done
