@@ -1,0 +1,9 @@
+name: sonde
+on: { push: { branches: [sonde] } }
+jobs:
+  m:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel, macos-26, macos-26-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: sw_vers; sysctl -n hw.memsize hw.ncpu machdep.cpu.brand_string; df -h / | tail -1; ls /Applications | head -40; osascript -e 'tell application "System Events" to get name of every process whose visible is true'
