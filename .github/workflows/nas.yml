@@ -1,10 +1,10 @@
-name: mihan5
-on: { push: { branches: [mihan5] } }
+name: hadra0
+on: { push: { branches: [hadra0] } }
 permissions: { contents: read }
 jobs:
   nas:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4] } }
     timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
@@ -16,6 +16,6 @@ jobs:
           curl -fsSL -o modele/bge-m3-q4_k_m.gguf https://huggingface.co/gpustack/bge-m3-GGUF/resolve/main/bge-m3-Q4_K_M.gguf &
           curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
-          gh release download essai -R ${{ github.repository }} -p m8.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m8.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p m9.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m9.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: SAHBI_CPU=1 node atelier/asila.mjs --part=${{ matrix.p }}/12 --jeu=mihan5
+      - run: SAHBI_CPU=1 SAHBI_HADRA=0 node atelier/asila.mjs --part=${{ matrix.p }}/5 --jeu=hadra
