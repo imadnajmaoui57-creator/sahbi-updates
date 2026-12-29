@@ -4,7 +4,7 @@ permissions: { contents: read }
 jobs:
   nas:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: ["ferme", "riad"] } }
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
     timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
@@ -17,4 +17,4 @@ jobs:
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
           gh release download essai -R ${{ github.repository }} -p c6.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in c6.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: SAHBI_CPU=1 node atelier/asila.mjs --jeu=tijara --cas=${{ matrix.p }}
+      - run: SAHBI_CPU=1 node atelier/asila.mjs --part=${{ matrix.p }}/12 --jeu=tijara3
