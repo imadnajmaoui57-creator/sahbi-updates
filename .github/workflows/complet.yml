@@ -1,5 +1,5 @@
-name: mac32
-on: { push: { branches: [mac32] } }
+name: mac33
+on: { push: { branches: [mac33] } }
 permissions: { contents: read }
 jobs:
   essai:
@@ -12,10 +12,10 @@ jobs:
         run: |
           sysctl -n hw.memsize machdep.cpu.brand_string
           gh release download essai -R ${{ github.repository }} -p e.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in e.bin -out e.tgz -pass env:P && tar xzf e.tgz && rm e.*
-          gh release download essai -R ${{ github.repository }} -p mm32.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in mm32.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p mm33.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in mm33.bin -pass env:P | tar xz
           cd version-mac; mkdir -p modele; G=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
           curl -fsSL --retry 4 --retry-all-errors -o modele/$G https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/$G &
           SAHBI_SRC="$PWD/../sahbi" bash preparer.sh > /tmp/p.txt 2>&1 || { tail -15 /tmp/p.txt; exit 1; }; wait; ls -lh modele; ./moteur/llama-server --list-devices
-      - run: cd version-mac && ./moteur/node essai-adat.mjs; for f in 3adat kifach ta3arof wokala ta9wim hiwar hsab hsab-vote tri9 jaras hatif-jaras awamir2 meteo-jours mlaffat jadwal-khdama satr plus-tard rappel-change; do ./moteur/node sahbi/$f.test.mjs; done
-      - run: cd version-mac && ls sahbi/server.mjs atelier && ./moteur/node atelier/asila.mjs --part=${{ matrix.p }}/5 --jeu=khedma8
+      - run: cd version-mac && ./moteur/node essai-adat.mjs; for f in 3adat kifach ta3arof wokala ta9wim hiwar hsab hsab-vote tri9 jaras hatif-jaras awamir2 meteo-jours mlaffat jadwal-khdama satr plus-tard rappel-change doublons onglets; do ./moteur/node sahbi/$f.test.mjs || { echo "KO TEST $f"; E=1; }; done; exit ${E:-0}
+      - run: cd version-mac && ls sahbi/server.mjs atelier && SAHBI_LIMITE=240000 ./moteur/node atelier/asila.mjs --part=${{ matrix.p }}/5 --jeu=khedma9
         if: always()
