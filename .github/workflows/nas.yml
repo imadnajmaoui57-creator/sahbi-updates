@@ -1,11 +1,11 @@
-name: tsawer
-on: { push: { branches: [tsawer] } }
+name: tsawer2
+on: { push: { branches: [tsawer2] } }
 permissions: { contents: read }
 jobs:
   img:
-    strategy: { fail-fast: false, matrix: { include: [ { os: windows-latest, zip: win-cpu-x64 }, { os: macos-15, zip: Darwin-macOS } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: windows-latest, zip: win-cpu-x64 } ] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
       - name: preparer
@@ -21,9 +21,12 @@ jobs:
         run: |
           X=$(find b -type f \( -name sd-cli -o -name sd-cli.exe -o -name sd -o -name sd.exe \) | head -1); chmod +x $X; export DYLD_LIBRARY_PATH=$(dirname $X)
           d() { S=$(date +%s); timeout 900 $X --diffusion-model m/d.gguf --llm m/t.gguf --vae m/v.safetensors --cfg-scale 1.0 --steps 4 -W 512 -H 512 --diffusion-fa --offload-to-cpu -s 7 -p "$2" -o out/$1.png > out/$1.log 2>&1; echo "$1 code $? $(( $(date +%s) - S )) s"; tail -4 out/$1.log; }
-          d sac "Studio product photo of a brown leather handbag standing on golden sand dunes in the Sahara at sunset, soft light"
-          d logo "Minimal flat logo for a coffee shop, a chess rook made of a coffee cup, dark green on white background, vector style"
-          d affiche "Advertising poster for argan oil, glass bottle with argan nuts, warm beige background, large title text \"ARGAN\""
+          $X --help 2>&1 | grep -iE "ref-image|--ref|-r,|threads|--mode|--type|--backend|vae-tiling|preview" | head -30
+          d sac "Studio product photo of a brown leather handbag on a white background, soft light"
+          e() { S=$(date +%s); timeout 1200 $X --diffusion-model m/d.gguf --llm m/t.gguf --vae m/v.safetensors --cfg-scale 1.0 --steps 4 -W 512 -H 512 --diffusion-fa --offload-to-cpu -s 7 -r out/sac.png -p "$2" -o out/$1.png > out/$1.log 2>&1; echo "$1 code $? $(( $(date +%s) - S )) s"; tail -4 out/$1.log; }
+          e marbre "Put this exact handbag on a white marble table in a bright Moroccan riad, keep the bag identical"
+          e rouge "Change the color of this handbag to dark red, keep everything else identical"
+          d poster "Advertising poster background for Moroccan argan oil, glass bottle with argan nuts at the bottom, large empty beige space at the top, no text, no letters"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "img-${{ matrix.os }}", path: out, retention-days: 1 }
