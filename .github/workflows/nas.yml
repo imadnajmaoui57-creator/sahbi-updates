@@ -1,10 +1,10 @@
 name: qias
-on: { push: { branches: [khedma46] } }
+on: { push: { branches: [verif] } }
 permissions: { contents: read }
 jobs:
   nas:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0,1,2,3,4,5,6,7,8,9,10,11,12] } }
+    strategy: { fail-fast: false, matrix: { p: [0,1,2,3] } }
     timeout-minutes: 100
     defaults: { run: { shell: bash } }
     steps:
@@ -16,6 +16,6 @@ jobs:
           curl -fsSL --retry 4 --retry-all-errors --ssl-no-revoke -o modele/bge-m3-q4_k_m.gguf https://huggingface.co/gpustack/bge-m3-GGUF/resolve/main/bge-m3-Q4_K_M.gguf &
           curl -fsSL --retry 4 --retry-all-errors --ssl-no-revoke -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
-          gh release download essai -R ${{ github.repository }} -p m69.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m69.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p m70.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m70.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: SAHBI_LIMITE=400000 SAHBI_CPU=1 SAHBI_RAPIDE=1 node atelier/asila.mjs --part=${{ matrix.p }}/13 --jeu=khedma46
+      - run: ./moteur/llama-server.exe -m modele/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 3999 -c 4096 -t 4 -np 1 >s.log 2>&1 & for i in $(seq 90); do curl -sf http://127.0.0.1:3999/health >/dev/null && break; sleep 2; done; node atelier/verif.mjs ${{ matrix.p }}/4
