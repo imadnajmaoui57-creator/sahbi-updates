@@ -1,5 +1,5 @@
 name: qias
-on: { push: { branches: [khedma27] } }
+on: { push: { branches: [khedma28] } }
 permissions: { contents: read }
 jobs:
   nas:
@@ -16,6 +16,6 @@ jobs:
           curl -fsSL --retry 4 --retry-all-errors --ssl-no-revoke -o modele/bge-m3-q4_k_m.gguf https://huggingface.co/gpustack/bge-m3-GGUF/resolve/main/bge-m3-Q4_K_M.gguf &
           curl -fsSL --retry 4 --retry-all-errors --ssl-no-revoke -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
-          gh release download essai -R ${{ github.repository }} -p m53.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m53.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p m54.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m54.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: SAHBI_LIMITE=400000 SAHBI_CPU=1 SAHBI_RAPIDE=1 node atelier/asila.mjs --part=${{ matrix.p }}/22 --jeu=khedma27
+      - run: SAHBI_LIMITE=400000 SAHBI_CPU=1 SAHBI_RAPIDE=1 node atelier/asila.mjs --part=${{ matrix.p }}/22 --jeu=khedma28
