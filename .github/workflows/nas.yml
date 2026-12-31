@@ -1,5 +1,5 @@
 name: qias
-on: { push: { branches: [khedma61] } }
+on: { push: { branches: [khedma62] } }
 permissions: { contents: read }
 jobs:
   nas:
@@ -18,4 +18,4 @@ jobs:
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
           gh release download essai -R ${{ github.repository }} -p m78.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m78.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
-      - run: SAHBI_LIMITE=400000 SAHBI_CPU=1 SAHBI_RAPIDE=1 node atelier/asila.mjs --part=${{ matrix.p }}/13 --jeu=khedma61
+      - run: SAHBI_LIMITE=400000 SAHBI_CPU=1 SAHBI_RAPIDE=1 node atelier/asila.mjs --part=${{ matrix.p }}/13 --jeu=khedma62
