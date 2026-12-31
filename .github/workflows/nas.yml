@@ -1,5 +1,5 @@
 name: qias
-on: { push: { branches: [voir2] } }
+on: { push: { branches: [voir3] } }
 permissions: { contents: read }
 jobs:
   nas:
@@ -13,6 +13,6 @@ jobs:
         run: |
           G=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf; mkdir -p modele moteur
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
-          gh release download essai -R ${{ github.repository }} -p m98.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m98.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p m104.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m104.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait
-      - run: node atelier/voir-bloc.mjs
+      - run: node atelier/voir-gestes.mjs
