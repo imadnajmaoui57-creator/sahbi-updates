@@ -1,10 +1,10 @@
 name: qias
-on: { push: { branches: [sout4] } }
+on: { push: { branches: [skat2] } }
 permissions: { contents: read }
 jobs:
   nas:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,skat] } }
+    strategy: { fail-fast: false, matrix: { p: [skat] } }
     timeout-minutes: 100
     defaults: { run: { shell: bash } }
     steps:
@@ -16,11 +16,11 @@ jobs:
           curl -fsSL --retry 4 --retry-all-errors --ssl-no-revoke -o modele/bge-m3-q4_k_m.gguf https://huggingface.co/gpustack/bge-m3-GGUF/resolve/main/bge-m3-Q4_K_M.gguf &
           curl -fsSL --retry 4 --retry-all-errors --ssl-no-revoke -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           gh release download essai -R ${{ github.repository }} -p w.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in w.bin -pass env:P | tar xz
-          gh release download essai -R ${{ github.repository }} -p m102.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m102.bin -pass env:P | tar xz
+          gh release download essai -R ${{ github.repository }} -p m103.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m103.bin -pass env:P | tar xz
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -lh modele moteur/llama-server.exe
       - shell: bash
         env: { P: "${{ secrets.ESSAI }}", GH_TOKEN: "${{ github.token }}", K: "${{ matrix.p }}", SAHBI_LIMITE: "400000", SAHBI_CPU: "1", SAHBI_RAPIDE: "1" }
         run: |
           if [ "$K" = avant ]; then cp atelier/skat.mjs s.mjs; rm -rf sahbi; gh release download essai -R ${{ github.repository }} -p m99.bin; openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in m99.bin -pass env:P | tar xz; cp s.mjs atelier/skat.mjs; node atelier/skat.mjs
-          elif [ "$K" = skat ]; then node atelier/skat.mjs
+          elif [ "$K" = skat ]; then node atelier/skat.mjs --jeu=2
           else node atelier/sout-amr.mjs --part=$K/18; fi
