@@ -1,10 +1,10 @@
 name: wden
-on: { push: { branches: [wden3] } }
+on: { push: { branches: [wden4] } }
 permissions: { contents: read }
 jobs:
   wden:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5], m: [moulsot, f06] } }
+    strategy: { fail-fast: false, matrix: { p: [0, 1, 2, 3, 4, 5], m: [moulsot] } }
     timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
@@ -15,8 +15,10 @@ jobs:
           case $M in moulsot) A=$H/mradermacher/moulsot.v0.3-GGUF/resolve/main/moulsot.v0.3.Q4_K_M.gguf; B=$H/mradermacher/moulsot.v0.3-GGUF/resolve/main/moulsot.v0.3.mmproj-Q8_0.gguf;; f17) A=$H/fihriaLab/fihrIA-ASR-1.7B-GGUF/resolve/main/fihria-asr-1.7b-Q4_K_M.gguf; B=$H/fihriaLab/fihrIA-ASR-1.7B-GGUF/resolve/main/mmproj-fihria-asr-1.7b-BF16.gguf;; f06) A=$H/fihriaLab/fihrIA-ASR-0.6B-GGUF/resolve/main/fihria-asr-0.6b-Q4_K_M.gguf; B=$H/fihriaLab/fihrIA-ASR-0.6B-GGUF/resolve/main/mmproj-fihria-asr-0.6b-BF16.gguf;; esac
           curl -fsSL -o modele/m.gguf $A &
           curl -fsSL -o modele/mm.gguf $B &
+          curl -fsSL -o modele/fihria-asr-0.6b-Q4_K_M.gguf $H/fihriaLab/fihrIA-ASR-0.6B-GGUF/resolve/main/fihria-asr-0.6b-Q4_K_M.gguf &
+          curl -fsSL -o modele/mmproj-fihria-asr-0.6b-BF16.gguf $H/fihriaLab/fihrIA-ASR-0.6B-GGUF/resolve/main/mmproj-fihria-asr-0.6b-BF16.gguf &
           curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
-          for f in v c8 cs; do gh release download essai -R ${{ github.repository }} -p $f.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in $f.bin -pass env:P | tar xz; done
+          for f in v c9 cs; do gh release download essai -R ${{ github.repository }} -p $f.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in $f.bin -pass env:P | tar xz; done
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -l modele
-      - run: node atelier/wden-awamir.mjs --part=${{ matrix.p }}/6 atelier/wa-p.json atelier/wa-c.json --modele=m.gguf --mm=mm.gguf
-      - run: node atelier/wden-cs.mjs cs --part=${{ matrix.p }}/6 --modele=m.gguf --mm=mm.gguf
+      - run: node atelier/wden-awamir.mjs --part=${{ matrix.p }}/6 atelier/wa-p.json atelier/wa-c.json --modele=m.gguf --mm=mm.gguf --deux
+      - run: node atelier/wden-cs.mjs cs --part=${{ matrix.p }}/6 --modele=m.gguf --mm=mm.gguf --deux
