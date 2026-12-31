@@ -20,5 +20,5 @@ jobs:
           curl -fsSL -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
           for f in v c9 cs; do gh release download essai -R ${{ github.repository }} -p $f.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in $f.bin -pass env:P | tar xz; done
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -l modele
-      - run: node atelier/wden-awamir.mjs --part=${{ matrix.p }}/6 atelier/wa-p.json atelier/wa-c.json --modele=m.gguf --mm=mm.gguf --deux
-      - run: node atelier/wden-cs.mjs cs --part=${{ matrix.p }}/6 --modele=m.gguf --mm=mm.gguf --deux
+      - run: SAHBI_DEUX=1 node atelier/wden-awamir.mjs --part=${{ matrix.p }}/6 atelier/wa-p.json atelier/wa-c.json --modele=m.gguf --mm=mm.gguf --deux
+      - run: SAHBI_DEUX=1 node atelier/wden-cs.mjs cs --part=${{ matrix.p }}/6 --modele=m.gguf --mm=mm.gguf --deux
