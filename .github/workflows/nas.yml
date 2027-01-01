@@ -4,7 +4,7 @@ permissions: { contents: read }
 jobs:
   nas:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [2,3] } }
+    strategy: { fail-fast: false, matrix: { p: [3,4] } }
     timeout-minutes: 100
     defaults: { run: { shell: bash } }
     steps:
