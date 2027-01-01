@@ -1,5 +1,5 @@
 name: smiya
-on: { push: { branches: [smiya2] } }
+on: { push: { branches: [smiya3] } }
 permissions: { contents: read }
 jobs:
   smiya:
@@ -17,6 +17,6 @@ jobs:
           $C -o modele/fihria-asr-0.6b-Q4_K_M.gguf $H/fihriaLab/fihrIA-ASR-0.6B-GGUF/resolve/main/fihria-asr-0.6b-Q4_K_M.gguf &
           $C -o modele/mmproj-fihria-asr-0.6b-BF16.gguf $H/fihriaLab/fihrIA-ASR-0.6B-GGUF/resolve/main/mmproj-fihria-asr-0.6b-BF16.gguf &
           $C -o m.zip https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-win-cpu-x64.zip && mkdir z && /c/Windows/System32/tar.exe -xf m.zip -C z && find z -type f -exec mv {} moteur/ \;
-          for f in v m109; do gh release download essai -R ${{ github.repository }} -p $f.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in $f.bin -pass env:P | tar xz; done
+          for f in v m110; do gh release download essai -R ${{ github.repository }} -p $f.bin && openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 10000 -in $f.bin -pass env:P | tar xz; done
           npm ci --omit=dev --no-audit --no-fund --silent; wait; ls -l modele
-      - run: SAHBI_DEUX=1 node atelier/smiya.mjs --part=${{ matrix.p }}/10 --jeu=2 --ctx
+      - run: SAHBI_DEBUG=1 SAHBI_DEUX=1 node atelier/smiya.mjs --part=${{ matrix.p }}/10 --jeu=2
